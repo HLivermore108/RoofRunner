@@ -26,10 +26,10 @@ namespace NeonRelay
         {
             game = owner;
             square = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(.5f, .5f), 1);
-            var tex = new Texture2D(64, 64); var px = new Color[4096];
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-                px[y * 64 + x] = new Color(1, 1, 1, Mathf.Clamp01(32 - Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(32, 32))));
-            tex.SetPixels(px); tex.Apply(); circle = Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(.5f, .5f), 64);
+            var tex = new Texture2D(256, 256); var px = new Color[256 * 256];
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++)
+                px[y * 256 + x] = new Color(1, 1, 1, Mathf.Clamp01(128 - Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(128, 128))));
+            tex.SetPixels(px); tex.Apply(); circle = Sprite.Create(tex, new Rect(0, 0, 256, 256), new Vector2(.5f, .5f), 256);
             cam = Camera.main;
             if (!cam) cam = new GameObject("Orbital camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             cam.orthographic = true; cam.orthographicSize = 7.5f; cam.backgroundColor = new Color(.025f, .045f, .095f);
@@ -171,6 +171,10 @@ namespace NeonRelay
         }
         void LateUpdate()
         {
+            // Preserve reaction distance and UI composition when the player resizes the window.
+            float aspect = (float)Screen.width / Mathf.Max(1, Screen.height), target = 16f / 9f;
+            if (aspect > target) { float width = target / aspect; cam.rect = new Rect((1 - width) / 2, 0, width, 1); }
+            else { float height = aspect / target; cam.rect = new Rect(0, (1 - height) / 2, 1, height); }
             bool menu = game.State == RunState.Menu;
             float targetX = menu ? 10 : game.Position.x + 7;
             cam.transform.position = new Vector3(targetX, 3, -10);

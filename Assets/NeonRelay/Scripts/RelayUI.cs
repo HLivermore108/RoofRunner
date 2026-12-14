@@ -23,6 +23,7 @@ namespace NeonRelay
             game = owner; font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var go = new GameObject("Neon Relay / Unity UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
             var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600, 900); scaler.matchWidthOrHeight = .5f;
             if (!FindFirstObjectByType<EventSystem>())
@@ -133,8 +134,14 @@ namespace NeonRelay
             Block(page, 1110, 840, 420, 5, new Color(.22f, .26f, .25f));
             chargeBar = Block(page, 1110, 840, 420, 5, game.World.Gold);
         }
-        void Update()
+        void Update() { RefreshHUD(); }
+        public void RefreshHUD()
         {
+            if (page)
+            {
+                var viewport = ((RectTransform)canvas.transform).rect;
+                page.localScale = Vector3.one * Mathf.Min(1, Mathf.Min(viewport.width / 1600f, viewport.height / 900f));
+            }
             if (screen != "HUD") return;
             score.text = game.Score.ToString("D6"); distance.text = Mathf.FloorToInt(game.Distance) + " m  /  " + game.Cells + " DATA CELLS";
             status.text = game.WallRunning ? "MAGNETIC LINK" : game.Sliding ? "LOW PROFILE" : !game.Grounded ? "AIRBORNE" : "TRANSMITTING";
@@ -164,9 +171,13 @@ namespace NeonRelay
             var hit = r.gameObject.AddComponent<Image>(); hit.color = new Color(.085f, .14f, .18f);
             var slider = r.gameObject.AddComponent<Slider>(); slider.minValue = 0; slider.maxValue = 1;
             var fillArea = Rect("Fill area", r, 10, 13, 540, 9);
-            var fill = Block(fillArea, 0, 0, 540, 9, cyan); slider.fillRect = fill.rectTransform;
+            var fill = Block(fillArea, 0, 0, 540, 9, cyan);
+            fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+            slider.fillRect = fill.rectTransform;
             var handleArea = Rect("Handle area", r, 10, 0, 540, 35);
             var handle = Block(handleArea, 0, 0, 16, 35, white); handle.raycastTarget = true;
+            handle.rectTransform.pivot = new Vector2(.5f, .5f); handle.rectTransform.sizeDelta = new Vector2(16, 0);
             slider.handleRect = handle.rectTransform; slider.targetGraphic = handle; slider.value = initial;
             slider.onValueChanged.AddListener(v => { change(v); label.text = name + "   " + Mathf.RoundToInt(v * 100) + "%"; });
         }

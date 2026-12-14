@@ -1,0 +1,1 @@
+PASS: 3 modes x 90 seconds; jumping, sliding, wall running, collection, bounded generation, pause, options return, falling, impact, named score save, duplicate rejection, all seven menus.
